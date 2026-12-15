@@ -1,0 +1,6 @@
+{
+  "name": "lmpc-packaged-commodity-declaration",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

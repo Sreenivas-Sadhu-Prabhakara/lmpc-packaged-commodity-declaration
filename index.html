@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>LMPC packaged-commodity declaration &amp; registration helper · Open MSME</title>
+  <meta name="description" content="Lay out the Legal Metrology declarations for a pre-packaged commodity — net quantity, retail sale price, unit sale price, packer identity, month of packing — at real printed character heights you load from your own copy of the Packaged Commodities Rules, and assemble the LMPC registration particulars. Nothing is claimed to be compliant.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="LMPC packaged-commodity declaration &amp; registration helper · Open MSME">
+  <meta property="og:description" content="A metrology declaration builder that ships no height table, no standard-quantity list and no fee schedule — you load them from the current Rules, and until you do the panel stays an unverified draft.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">LMPC declarations</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Packaged food · India</div>
+        <h1>LMPC packaged-commodity declaration &amp; registration helper</h1>
+        <p class="lede">The FSSAI label is not the whole label. A retail pre-pack also carries the Legal Metrology declarations — net quantity, retail sale price inclusive of all taxes, <strong>unit sale price</strong>, packer or importer identity, month and year of packing, consumer care details — each at a <strong>minimum character height an inspector measures with a ruler</strong>. This tool lays those declarations out at real printed size, computes the unit sale price exactly, and assembles the LMPC registration particulars.</p>
+        <div class="who">
+          <span class="pill">Packers · manufacturers · importers</span>
+          <span class="pill reg">Legal Metrology Act, 2009</span>
+          <span class="pill reg">Packaged Commodities Rules, 2011</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="note bad" id="top-warning">
+        <strong>Read this first. This tool does not make any package compliant and never says it is.</strong>
+        <ul>
+          <li><strong>It ships no minimum character-height table, no standard-quantity list and no registration fee.</strong> Those are the figures an inspector measures and charges against. A remembered height here would print labels that fail a ruler and earn exactly the penalty this tool exists to avoid. You load them from your own copy of the Rules, stamped with the rule and the edition you read.</li>
+          <li><strong>With nothing loaded, the panel is drawn only as an unverified draft</strong> — at this tool's own drawing size, which carries no authority — and it says so on screen and on every printed copy.</li>
+          <li><strong>The panel layout is this tool's own working layout</strong>, not a prescribed one. Its single source is <code>assets/rules.js</code>.</li>
+          <li><strong>Compliance must be verified against the current Rules before anything is printed.</strong> That is your job, not this tool's.</li>
+        </ul>
+      </div>
+
+      <section class="card" id="step-pack">
+        <h2>1 · The package</h2>
+        <p class="fine">Everything you type stays in this browser. Nothing is sent anywhere.</p>
+
+        <div class="row3">
+          <div class="field">
+            <label for="p-w">Principal display panel — width <span class="hint">mm</span></label>
+            <input type="text" id="p-w" inputmode="decimal" autocomplete="off" placeholder="70">
+          </div>
+          <div class="field">
+            <label for="p-h">Principal display panel — height <span class="hint">mm</span></label>
+            <input type="text" id="p-h" inputmode="decimal" autocomplete="off" placeholder="100">
+          </div>
+          <div class="field">
+            <label>Panel area <span class="hint">used for area-based height rows</span></label>
+            <div class="inp"><input type="text" id="p-area" readonly tabindex="-1"></div>
+          </div>
+        </div>
+        <p class="fine" id="p-dim-err" role="status"></p>
+
+        <h2 class="sec">The declarations</h2>
+        <p class="fine">This is <strong>this tool's own working list</strong> of the declarations a retail pre-pack carries, drawn from the subject matter of the Packaged Commodities Rules, 2011. It is a starting list, not the prescribed list. For each one, write the rule you read it in and the edition of the Rules you read, then tick it. <strong>An unticked declaration keeps the whole panel a draft.</strong> If the Rules require a declaration that is not here, add it to <code>assets/rules.js</code>.</p>
+        <div id="decls"></div>
+      </section>
+
+      <section class="card" id="step-rules">
+        <h2>2 · The figures you load from the Rules</h2>
+
+        <h3 class="sub">Minimum character heights</h3>
+        <p class="fine">One row per band of the height table in your copy of the Rules. Bands are inclusive at both ends; leave the upper limit blank for an open-ended top band. Where several rows cover a pack, <strong>the largest height binds</strong>. A pack no row covers is reported as <em>not in this tool's data</em> — never as "no minimum applies".</p>
+        <div class="hscroll">
+          <table class="htable" id="h-table">
+            <thead><tr>
+              <th scope="col">Applies to</th><th scope="col">Measured on</th><th scope="col">Sold by</th>
+              <th scope="col">From</th><th scope="col">To</th><th scope="col">Min height (mm)</th><th scope="col"></th>
+            </tr></thead>
+            <tbody id="h-rows"></tbody>
+          </table>
+        </div>
+        <div class="empty-data" id="h-empty">No height rows loaded. Every character on the panel is drawn at this tool's own draft size and reported as unverified.</div>
+        <div class="btnrow"><button class="btn ghost" id="h-add" type="button">Add a height row</button></div>
+        <div class="row3">
+          <div class="field"><label for="h-rule">Rule / provision these heights come from <span class="hint">check current rules</span></label><input type="text" id="h-rule" autocomplete="off" placeholder="as written in your copy"></div>
+          <div class="field"><label for="h-ed">Edition or amendment date you read</label><input type="text" id="h-ed" autocomplete="off" placeholder="e.g. as amended up to …"></div>
+          <div class="field"><label>&nbsp;</label><label class="tick"><input type="checkbox" id="h-conf"><span>I have read these heights in the Rules named here and checked them against the current text.</span></label></div>
+        </div>
+        <p class="confirm-hint" id="h-conf-hint"></p>
+
+        <h3 class="sub sec">Standard / specified quantities <span class="chip">optional</span></h3>
+        <p class="fine">Some commodities may be packed only in specified quantities. This tool ships no such list. Paste the quantities that apply to your commodity, in the unit of this pack, separated by commas. With nothing loaded, the pack size is reported as <em>not checked</em> — never as permitted.</p>
+        <div class="field"><label for="q-list">Permitted quantities <span class="hint" id="q-unit-hint">in the pack's unit</span></label><input type="text" id="q-list" autocomplete="off" placeholder="e.g. 100, 200, 500, 1000"></div>
+        <p class="fine" id="q-err" role="status"></p>
+        <div class="row3">
+          <div class="field"><label for="q-rule">Rule / provision <span class="hint">check current rules</span></label><input type="text" id="q-rule" autocomplete="off"></div>
+          <div class="field"><label for="q-ed">Edition you read</label><input type="text" id="q-ed" autocomplete="off"></div>
+          <div class="field"><label>&nbsp;</label><label class="tick"><input type="checkbox" id="q-conf"><span>Read in the Rules named here and checked.</span></label></div>
+        </div>
+
+        <h3 class="sub sec">Unit sale price — the reference unit</h3>
+        <p class="fine">The unit sale price is arithmetic once you say what it is <em>per</em>. <strong>Which reference unit the Rules require for your commodity is a rule question, so it is yours to set</strong> — this tool does not choose it. The arithmetic is done in whole paise: <code>retail sale price × reference quantity ÷ net quantity</code>, <strong>rounded half up to the nearest paisa</strong>. The exact un-rounded figure is always shown alongside.</p>
+        <div class="row3">
+          <div class="field"><label for="ref-val">Reference quantity</label><div class="inline"><input type="text" id="ref-val" inputmode="decimal" autocomplete="off" placeholder="100"><select id="ref-unit" aria-label="Reference unit"></select></div></div>
+          <div class="field"><label for="ref-rule">Rule / provision <span class="hint">check current rules</span></label><input type="text" id="ref-rule" autocomplete="off"></div>
+          <div class="field"><label for="ref-ed">Edition you read</label><input type="text" id="ref-ed" autocomplete="off"></div>
+        </div>
+        <p class="fine" id="ref-err" role="status"></p>
+        <p class="fine warn">Every drop-down in this tool carries an explicit machine value, separate from the words you see, and an unrecognised value is rejected rather than used — a selection list whose options have no value submits its own label text, which has already shipped as a defect in other tools.</p>
+      </section>
+
+      <section class="card" id="step-panel">
+        <h2>3 · The panel</h2>
+
+        <div class="result-primary" id="status-card" data-status="draft">
+          <div class="k" id="status-k">Status</div>
+          <div class="v" id="status-v">—</div>
+          <div class="sub" id="status-sub">—</div>
+        </div>
+        <ul class="blockers" id="blockers"></ul>
+
+        <h3 class="sub spaced">Declared height against rendered height</h3>
+        <p class="fine">A character height is a property of the <em>printed</em> output, not of the screen. CSS font size is the em size, not the height of a character: a 2&nbsp;mm font size prints digits about 1.4&nbsp;mm tall. This tool measures the ink height of the reference glyphs <code>H8</code> in the font actually applied to each line, and sizes the type so the character height comes out as declared. The column on the right is measured back from the size the browser actually applied.</p>
+        <div class="hscroll">
+          <table class="mtable" id="m-table">
+            <thead><tr><th scope="col">Declaration</th><th scope="col">Required height</th><th scope="col">Where that comes from</th><th scope="col" class="num">Font size applied</th><th scope="col" class="num">Character height rendered</th></tr></thead>
+            <tbody id="m-rows"></tbody>
+          </table>
+        </div>
+        <p class="fine" id="m-note"></p>
+
+        <div id="panel-print-area">
+          <div class="panel-scroll"><div class="panel" id="panel"></div></div>
+          <p class="panel-caption">Shown at printed size. Print at <strong>100%</strong> with "fit to page" / "shrink to fit" switched <strong>off</strong>, then measure the 50&nbsp;mm bar on the printed copy with a ruler before you measure anything else. If the bar is not 50&nbsp;mm, nothing else on the sheet is the size it claims.</p>
+        </div>
+
+        <div class="btnrow">
+          <button class="btn primary" id="print-panel" type="button">Print the panel</button>
+          <button class="btn ghost" id="export" type="button">Export JSON</button>
+          <label class="btn ghost filelabel" for="import">Import JSON<input type="file" id="import" accept="application/json,.json" class="sr"></label>
+          <button class="btn ghost" id="reset" type="button">Clear everything</button>
+        </div>
+        <p class="fine" id="io-msg" role="status"></p>
+      </section>
+
+      <section class="card" id="step-reg">
+        <h2>4 · LMPC registration particulars</h2>
+        <p class="fine">Registration as a manufacturer, packer or importer under the Legal Metrology Act, 2009 is applied for to the <strong>State</strong> Controller of Legal Metrology. <strong>The authority, the address, the fee and the validity differ by State and have been revised</strong>, so this tool seeds none of them and will not guess. Enter them from the notification or fee schedule your State publishes, record where you got them, and tick. The fee is held in whole paise.</p>
+        <div class="row3">
+          <div class="field"><label for="r-state">State / Union Territory <span class="hint">check current rules</span></label><input type="text" id="r-state" autocomplete="off"></div>
+          <div class="field"><label for="r-auth">Authority you apply to</label><input type="text" id="r-auth" autocomplete="off" placeholder="e.g. Controller of Legal Metrology, …"></div>
+          <div class="field"><label for="r-cat">Registering as</label><select id="r-cat" aria-label="Category of registration"></select></div>
+        </div>
+        <div class="row3">
+          <div class="field wide"><label for="r-addr">Office address for the application</label><textarea id="r-addr" rows="2"></textarea></div>
+        </div>
+        <div class="row4">
+          <div class="field"><label for="r-fee">Fee <span class="hint">₹</span></label><input type="text" id="r-fee" inputmode="decimal" autocomplete="off"></div>
+          <div class="field"><label for="r-valid">Validity</label><input type="text" id="r-valid" autocomplete="off" placeholder="as notified"></div>
+          <div class="field"><label for="r-rule">Rule / notification</label><input type="text" id="r-rule" autocomplete="off"></div>
+          <div class="field"><label for="r-ed">Edition / date</label><input type="text" id="r-ed" autocomplete="off"></div>
+        </div>
+        <p class="fine" id="r-fee-err" role="status"></p>
+        <label class="tick"><input type="checkbox" id="r-conf"><span>I took the authority, fee and validity above from the source named here and checked them against what my State publishes now.</span></label>
+        <div class="field mt"><label for="r-docs">Documents enclosed <span class="hint">your own list — this tool ships none, because what a State asks for varies</span></label><textarea id="r-docs" rows="4" placeholder="One per line."></textarea></div>
+
+        <div id="pack-print-area">
+          <div class="pack" id="pack"></div>
+        </div>
+        <div class="btnrow"><button class="btn primary" id="print-pack" type="button">Print the application cover sheet</button></div>
+      </section>
+
+      <section class="prose">
+        <h2>What this tool does, and what it refuses to do</h2>
+        <p>It does three things. It <strong>computes</strong> the unit sale price from the retail sale price, the net quantity and the reference unit you set — in whole paise, by exact integer arithmetic, with the rounding rule stated and the un-rounded figure shown beside it. It <strong>formats</strong> the net quantity you enter, validating its structure and normalising the unit symbol, without rounding it, because the rounding rule for net quantity is a rule and not this tool's to invent. And it <strong>renders</strong> the declarations at a real physical size, so a character height declared in millimetres measures that in the printed output.</p>
+        <p>It refuses to supply the figures that decide whether a package passes. The minimum character heights are prescribed by net quantity and by the area of the principal display panel; they are what an inspector measures. The permitted pack sizes, the registration fee and the jurisdiction are likewise prescribed, and the last two differ by State. None of them is in this tool. Each is loaded by you and stamped with the rule and the edition you read it in, which is shown on screen beside every figure that rests on it.</p>
+        <p>It never calls the output compliant. The strongest thing it will say is that you checked it — and it prints, on the panel itself, that compliance has to be verified against the current Rules before printing.</p>
+
+        <h2>Why the character height is the sharp edge</h2>
+        <p>A declaration that is present but too small is still a contravention, and it is the easiest one to find: an inspector measures it. On a screen there is no such thing as a millimetre — there is a CSS millimetre, which a browser renders as <code>96/25.4</code> pixels and prints as a real millimetre only when the print scale is 100%. Worse, the size you set type at is not the height of a character: the em size includes space above the capitals and below the baseline, so setting a 2&nbsp;mm font gives roughly a 1.4&nbsp;mm character. A tool that confuses the two produces a panel that looks right on screen and prints a fifth too small. This one measures the ink height of a capital and a numeral in the font actually applied, divides the required height by that ratio to get the font size, and then reports what it measured back — and prints a 50&nbsp;mm bar so you can check the print scale with a ruler before trusting any of it.</p>
+
+        <h2>The rounding rule for the unit sale price</h2>
+        <p>Unit sale price is <code>retail sale price × reference quantity ÷ net quantity</code>. All three are held as exact integers — paise for money, milligrams, microlitres or pieces for quantity — and the division is done once, in integer arithmetic, <strong>rounded half up to the nearest paisa</strong>: an exact half paisa rounds up. Three boundaries are worth knowing, and all three are covered by the test suite. A pack that is an <strong>exact multiple</strong> of the reference unit gives an exact figure. A price that <strong>does not divide evenly</strong> is rounded and marked as rounded, with the un-rounded value shown. A pack <strong>smaller than the reference unit</strong> gives a unit price higher than the pack price, which is correct and often surprising: a 50&nbsp;g sachet at ₹30 is ₹60 per 100&nbsp;g.</p>
+
+        <h2>Related Open MSME tools</h2>
+        <p>The Legal Metrology declarations sit beside, not instead of, the food-safety label. For FSSAI licensing, display and hygiene see the <a href="https://sreenivas-sadhu-prabhakara.github.io/fssai-licence-tier-display-kit/">FSSAI licence tier &amp; display kit</a>; for the annual return a licensee has to file, the <a href="https://sreenivas-sadhu-prabhakara.github.io/fssai-annual-return-d1-d2-filer/">FSSAI annual return (D1/D2) filer</a>. Outside food, the <a href="https://sreenivas-sadhu-prabhakara.github.io/apparel-care-fiber-content-label/">apparel care &amp; fibre-content label generator</a> faces the same problem this one does from the other side — there, as here, the artifact the tool draws is the thing the regulation prescribes, so both of them hand the prescribed content back to the operator to load and verify rather than printing a remembered version of it.</p>
+
+        <div class="note">Not legal advice, not an application, and not a compliance check. Check every declaration, height, pack size, fee and jurisdiction against the current Legal Metrology (Packaged Commodities) Rules, 2011 and your State's notifications before you print a label or file anything.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/rules.js"></script>
+  <script src="assets/panel.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
