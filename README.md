@@ -21,10 +21,13 @@ It is built to refuse to guess the figures that decide whether a package passes:
   by the area of the principal display panel, and an inspector measures them **with a ruler**. A
   remembered height here would print labels that fail a physical measurement and earn exactly the
   penalty this tool exists to avoid. You load the table from your own copy of the Rules.
-- **It ships no standard-quantity list and no registration fee or jurisdiction.** Registration
-  under the Legal Metrology Act, 2009 is granted by the **State** Controller; the authority, the fee
-  and the validity differ by State and have been revised. All of it is yours to enter, marked
-  *check current rules*, and never seeded.
+- **It ships no standard-quantity list.** That is yours to load, marked *check current rules*.
+- **Registration is one central rule, rule 27.** You apply to the Director of Legal Metrology
+  (Centre) or the Controller of Legal Metrology (State), within 90 days of starting to pack or
+  import, with a fee of ₹ 500 (₹ 100 for an alteration). **From 1 June 2026 the registration no
+  longer expires**; the holder updates it once a year on the online portal. The tool names the
+  rule 27 figures beside the fee you enter and says so when yours differs; it did not find the due
+  date of the yearly update, so it states none.
 - **With nothing loaded, the panel is an unverified draft.** It is drawn at this tool's own draft
   size, which carries no authority, it is stamped `DRAFT — NOT VERIFIED · NOT A COMPLIANT LABEL`,
   and every line says where its height came from.
@@ -41,8 +44,13 @@ It is built to refuse to guess the figures that decide whether a package passes:
 1. **Computes the unit sale price**, exactly. `retail sale price × reference quantity ÷ net
    quantity`, in whole paise, by integer arithmetic — never binary floats — **rounded half up to
    the nearest paisa**, with the un-rounded figure always shown beside it. Which reference unit the
-   Rules require for your commodity is a rule question, so **the reference unit is your parameter**,
-   not this tool's choice.
+   Rules require is set by **rule 6(11)** (in this form since 1 January 2024): per gram below 1 kg,
+   per kilogram above it, per millilitre below 1 litre, per litre above it, per number for goods
+   sold by number. Per 100 g or per 100 ml is not one of them. The tool uses that unit unless you
+   set another, and a reference you saved earlier that is not the rule 6(11) unit (the old default
+   was per 100 g) is named on screen with a one-click *Use the rule 6(11) unit*; until then the
+   panel stays a draft. The unit sale price is **not required** on a combination or group package,
+   nor where it equals the retail sale price (exactly 1 kg, 1 litre or one piece).
 2. **Renders the panel at real physical size.** CSS font size is the em size, not the height of a
    character: a 2 mm font prints digits about 1.4 mm tall. This tool measures the ink height of the
    reference glyphs `H8` in the font actually applied to each line and sizes the type so the
@@ -56,9 +64,14 @@ It is built to refuse to guess the figures that decide whether a package passes:
 5. **Checks the pack size** against the standard-quantity list *you* load. With nothing loaded it
    reports *not checked*, never *permitted*.
 6. **Assembles the LMPC registration particulars** into a printable cover sheet — State, authority,
-   category, fee (held in exact paise), validity, the source you relied on, and your own list of
-   enclosures. It is a cover sheet, not an application.
-7. **Export / import.** Everything stays in this browser. Export as JSON to keep a copy or hand a
+   category, fee (held in exact paise), the date of the last yearly online update for an existing
+   registration, the source you relied on, and your own list of enclosures. It is a cover sheet,
+   not an application. A *validity* saved by an earlier version is kept, named as out of date since
+   1 June 2026, no longer printed, and removed only when you press *Remove the saved validity*.
+7. **The green or red/brown dot.** For soap, shampoo, toothpaste and cosmetics, the dot goes at the
+   top of the principal display panel (rule 6(4A)(d)). You say whether the pack is one of them; an
+   unanswered question keeps the panel a draft.
+8. **Export / import.** Everything stays in this browser. Export as JSON to keep a copy or hand a
    verified set to another site. Nothing is ever sent anywhere. A confirmation tick that arrives in
    an imported file is somebody else's check, and the tool says so.
 
@@ -70,8 +83,9 @@ metrology declarations, which are a separate set of requirements under a separat
 
 ## The rules this rests on
 
-Two enactments are named, and no rule number, sub-rule, schedule, height, tolerance, fee or penalty
-is asserted anywhere in this tool.
+Two enactments are named. The only rule figures stated are the three sourced rows below (registration,
+unit-sale-price unit, the dot), all in the SOURCED block of `assets/rules.js`, checked on
+22 December 2026. No height, tolerance, standard pack size or penalty is asserted anywhere.
 
 | What | Where it comes from | Shipped in this tool? |
 |---|---|---|
@@ -80,9 +94,11 @@ is asserted anywhere in this tool.
 | Which declarations a retail pack carries | the Rules above | **This tool's own working list** — no rule reference, unconfirmed until you record one |
 | Minimum character heights, by net quantity and panel area | the Rules above | **Not shipped.** You load the table; each figure carries the rule and edition you read |
 | Standard / specified quantities for a commodity | the Rules above | **Not shipped.** You paste the list; empty reads as *not checked* |
-| The reference unit for the unit sale price | the Rules above | **Not shipped.** Your parameter |
+| The reference unit for the unit sale price | **rule 6(11)**, in this form from 1 January 2024 — [Rules as amended to 13 February 2026](https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf) | **Shipped.** Per g / kg, ml / l, number; not needed where it equals the retail price; not required on combination or group packages |
+| Green or red/brown dot on soap, shampoo, toothpaste, cosmetics, at the top of the panel | **rule 6(4A)(d)**, Fourth Amendment Rules 2026, G.S.R. 826(E), 21 September 2026 (it replaced rule 6(8); treated as already required) — [note on the amendment](https://teamleaseregtech.com/updates/article/59727/legal-metrology-packaged-commodities-fourth-amendment-rules-2026) | **Shipped** as a declaration you answer |
 | The wording that must accompany each figure | the Rules above | **Not shipped.** The tool prints only words you type |
-| LMPC registration authority, fee, validity | your **State's** notification | **Not shipped.** Varies by State; operator-entered, marked *check current rules* |
+| Registration: Director (Centre) or Controller (State), within 90 days, ₹ 500 (₹ 100 alteration) | **rule 27** — [Rules as amended to 13 February 2026](https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf) | **Stated**; the fee you enter is compared with it |
+| No expiry, yearly online update, from **1 June 2026** | Third Amendment Rules 2026, G.S.R. 418(E), 29 May 2026 — [note on the amendment](https://teamleaseregtech.com/updates/article/56490/legal-metrology-packaged-commodities-third-amendment-rules-2026/) | **Stated**; due date of the yearly update not found — check the portal |
 | Unit sale price arithmetic and rounding | arithmetic | **Shipped and tested** — integer paise, half up |
 | Character height → font size | font metrics | **Shipped and tested** — measured, not assumed |
 
@@ -102,11 +118,12 @@ Tests (Node 18+, no packages to install):
 node --test
 ```
 
-41 tests cover the exact-decimal parsing, the quantity conversions, the unit-sale-price boundaries
+47 tests cover the exact-decimal parsing, the quantity conversions, the unit-sale-price boundaries
 (exact multiple, non-dividing price, pack smaller than the reference unit, the exact half-paisa
 boundary, zero quantity, mismatched units), the height-band lookup (inclusive ends, open-ended top
-band, largest-binds, wrong commodity kind, empty table), the draft gating, and guards that the
-shipped data file is still empty.
+band, largest-binds, wrong commodity kind, empty table), the draft gating, the rule 6(11) unit
+either side of 1 kg and 1 litre, the combination / group exemption, the rule 27 fee note, and
+guards that the shipped data file is still empty.
 
 ### Printing
 
@@ -115,8 +132,9 @@ the paper first. If the bar is not 50 mm, nothing else on the sheet is the size 
 
 ## Scope and accuracy — what it does NOT do
 
-- It does **not** state any minimum character height, tolerance, standard pack size, registration
-  fee, jurisdiction, rule number or penalty. It never will; those are yours to load and verify.
+- It does **not** state any minimum character height, tolerance, standard pack size or penalty.
+  It never will; those are yours to load and verify. The rule 27, rule 6(11) and rule 6(4A)(d)
+  figures it does state were read on 22 December 2026 and can change.
 - It does **not** check your package against the Rules. It lays out what you typed, at heights you
   loaded, and shows which rule each field rests on and whether you have confirmed it.
 - It does **not** make anyone compliant, registered or eligible, and it is not legal advice.

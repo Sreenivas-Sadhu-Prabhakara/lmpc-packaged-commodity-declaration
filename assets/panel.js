@@ -279,7 +279,40 @@
     function labels(a) { return a.map(function (f) { return f.label; }); }
   }
 
-  /* The LMPC registration pack: jurisdiction and fee vary by State and are never seeded. */
+  /* ---- rule 6(11): the reference unit the unit sale price is stated per -------------
+     Returns { unitId, notNeeded, text }. notNeeded is true where the unit sale price would
+     equal the retail sale price (a pack of exactly 1 kg, 1 l or one piece). */
+  function unitPriceReference(kind, netBase) {
+    var U = Rules.UNIT_PRICE_RULE;
+    if (!U.small[kind] || !(netBase > 0)) return { unitId: null, notNeeded: false, text: "Enter the net quantity first." };
+    var t = U.threshold[kind];
+    var unitId = (t != null && netBase >= t) ? U.large[kind] : U.small[kind];
+    var notNeeded = netBase === Rules.unit(unitId).factor;
+    return { unitId: unitId, notNeeded: notNeeded,
+      text: notNeeded ? "not needed: it would equal the retail sale price"
+        : "per 1 " + Rules.unit(unitId).symbol + " (" + U.rule + ", from " + U.from + ")" };
+  }
+
+  /* Is the unit sale price required on this pack? packType: "single" | "combination" | "group". */
+  function unitPriceRequired(packType, kind, netBase) {
+    if (packType === "combination" || packType === "group") {
+      return { required: false, why: "not required on a " + packType + " package" };
+    }
+    var r = unitPriceReference(kind, netBase);
+    if (r.notNeeded) return { required: false, why: r.text };
+    return { required: true, why: "" };
+  }
+
+  /* The fee you entered, against the rule 27 figures. Never silent, never a verdict. */
+  function registrationFeeNote(feePaise) {
+    var G = Rules.REGISTRATION;
+    var std = "Rule 27 sets ₹ " + formatRupees(G.feePaise) + " (₹ " + formatRupees(G.alterationFeePaise) + " for an alteration).";
+    if (feePaise == null) return { differs: false, text: std };
+    if (feePaise === G.feePaise || feePaise === G.alterationFeePaise) return { differs: false, text: std };
+    return { differs: true, text: "You entered ₹ " + formatRupees(feePaise) + ". " + std + " Check which figure applies to you before you pay." };
+  }
+
+  /* The registration pack: the particulars you apply with. */
   function registrationStatus(fee) {
     var b = [];
     if (!String(fee.state || "").trim()) b.push("the State or Union Territory");
@@ -298,7 +331,9 @@
     standardQuantityCheck: standardQuantityCheck,
     heightFor: heightFor, rowCovers: rowCovers,
     fontSizeMmForCapHeight: fontSizeMmForCapHeight, mmToPx: mmToPx, pxToMm: pxToMm, PX_PER_MM: PX_PER_MM,
-    heightCheck: heightCheck, panelStatus: panelStatus, registrationStatus: registrationStatus
+    heightCheck: heightCheck, panelStatus: panelStatus, registrationStatus: registrationStatus,
+    unitPriceReference: unitPriceReference, unitPriceRequired: unitPriceRequired,
+    registrationFeeNote: registrationFeeNote
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.LmpcPanel = api;

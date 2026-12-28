@@ -363,7 +363,7 @@ test("the registration pack lists exactly what is missing", () => {
   assert.equal(empty.draft, true);
   assert.equal(empty.missing.length, 6);
   const done = P.registrationStatus({ state: "Karnataka", authority: "Controller", address: "x",
-    category: "packer", feePaise: RS(1000), validity: "1 year", rule: "entered by operator",
+    category: "packer", feePaise: RS(1000), lastUpdate: "2026-07-01", rule: "entered by operator",
     edition: "2026-04-01", confirmed: true });
   assert.equal(done.draft, false);
   assert.deepEqual(done.missing, []);
@@ -406,8 +406,82 @@ test("the panel layout lives in one place and every declaration reaches the pane
 test("the two enactments named are the real ones and no rule number is asserted", () => {
   assert.equal(R.ACT, "The Legal Metrology Act, 2009");
   assert.equal(R.RULES, "The Legal Metrology (Packaged Commodities) Rules, 2011");
-  const src = require("node:fs").readFileSync(require.resolve("../assets/rules.js"), "utf8");
-  // no "rule 6(1)(a)" / "Rule 2(l)" style citations anywhere in the data file
+  const full = require("node:fs").readFileSync(require.resolve("../assets/rules.js"), "utf8");
+  // rule citations live only in the SOURCED block, next to the text they were read in
+  const src = full.replace(/==== SOURCED[\s\S]*?==== end SOURCED/, "");
+  assert.notEqual(src, full, "the SOURCED block markers are missing");
   assert.doesNotMatch(src, /\brules?\s*\d+\s*\(/i);
   assert.doesNotMatch(src, /\bschedule\s+[ivx]+\b/i);
+});
+
+/* ======================= law update, 22 December 2026 audit ======================= */
+
+test("rule 6(11): per gram below 1 kg, per kilogram above, not needed at exactly 1 kg", () => {
+  assert.equal(P.unitPriceReference("mass", G(999.999)).unitId, "g");
+  assert.equal(P.unitPriceReference("mass", 500).unitId, "g");          // 500 mg is still per gram
+  const one = P.unitPriceReference("mass", G(1000));
+  assert.equal(one.unitId, "kg");
+  assert.equal(one.notNeeded, true);
+  assert.equal(P.unitPriceReference("mass", G(1000.001)).unitId, "kg");
+  assert.equal(P.unitPriceReference("mass", G(1000.001)).notNeeded, false);
+  assert.equal(P.unitPriceReference("volume", ML(999)).unitId, "ml");
+  assert.equal(P.unitPriceReference("volume", ML(1000)).notNeeded, true);
+  assert.equal(P.unitPriceReference("volume", ML(2000)).unitId, "l");
+  assert.equal(P.unitPriceReference("count", 6).unitId, "N");
+  assert.equal(P.unitPriceReference("count", 1).notNeeded, true);
+  assert.equal(P.unitPriceReference("mass", null).unitId, null);
+  // per 100 g is never offered
+  for (const q of [G(50), G(250), G(999), G(5000)]) {
+    assert.ok(["g", "kg"].includes(P.unitPriceReference("mass", q).unitId));
+  }
+});
+
+test("rule 6(11) unit gives the right figure: 400 g at Rs 125 is Rs 0.31 per g", () => {
+  const ref = P.unitPriceReference("mass", G(400));
+  const u = P.unitSalePrice(RS(125), G(400), R.unit(ref.unitId).factor, "mass", "mass");
+  assert.equal(u.paise, 31);          // 0.3125 rupees -> 31 paise, half up
+  assert.equal(u.exact, false);
+});
+
+test("unit sale price is not required on combination or group packages", () => {
+  assert.equal(P.unitPriceRequired("single", "mass", G(500)).required, true);
+  assert.equal(P.unitPriceRequired("combination", "mass", G(500)).required, false);
+  assert.equal(P.unitPriceRequired("group", "mass", G(500)).required, false);
+  assert.equal(P.unitPriceRequired("single", "mass", G(1000)).required, false);
+  // a not-required, blank unit price does not block the panel
+  const d = heightData([row({ minHeightMm: "2" })], true);
+  const s = P.panelStatus([field(), field({ id: "unitprice", required: false, valueText: "" })], d);
+  assert.equal(s.draft, false);
+});
+
+test("rule 27 registration: sourced figures, no expiry from 1 June 2026", () => {
+  const G27 = R.REGISTRATION;
+  assert.equal(G27.feePaise, 50000);
+  assert.equal(G27.alterationFeePaise, 10000);
+  assert.equal(G27.withinDays, 90);
+  assert.equal(G27.noExpiryFrom, "2026-06-01");
+  assert.match(G27.noExpirySource, /G\.S\.R\. 418\(E\)/);
+  assert.match(G27.feeSource, /^https:\/\//);
+  assert.match(G27.noExpiryUrl, /^https:\/\//);
+  assert.equal("validity" in R.emptyData().fee, false, "the cover sheet no longer has a validity line");
+  assert.equal(R.emptyData().fee.lastUpdate, "");
+});
+
+test("a fee that differs from rule 27 is named, never silently accepted", () => {
+  assert.equal(P.registrationFeeNote(null).differs, false);
+  assert.equal(P.registrationFeeNote(50000).differs, false);
+  assert.equal(P.registrationFeeNote(10000).differs, false);
+  const n = P.registrationFeeNote(75000);
+  assert.equal(n.differs, true);
+  assert.match(n.text, /750\.00/);
+  assert.match(n.text, /500\.00/);
+});
+
+test("the green or red/brown dot is a declaration, first on the panel", () => {
+  const dot = R.declarations().find((d) => d.id === "vegdot");
+  assert.ok(dot, "vegdot declaration missing");
+  assert.equal(dot.kind, "dot");
+  assert.equal(R.PANEL.order[0], "vegdot");
+  assert.match(R.VEG_DOT.rule, /6\(4A\)\(d\)/);
+  assert.match(R.VEG_DOT.source, /G\.S\.R\. 826\(E\)/);
 });

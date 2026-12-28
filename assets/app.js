@@ -14,14 +14,15 @@
       panelW: "70", panelH: "100",
       values: {},                       // declaration id -> printed text
       prefix: {},                       // declaration id -> words the packer puts before the figure
+      packType: "single",               // single | combination | group
       netVal: "", netUnit: "g",
       mrpAmt: "",
-      refVal: "100", refUnit: "g", refRule: "", refEd: "",
+      refVal: "", refUnit: "", refRule: "", refEd: "",   // empty = the rule 6(11) unit for this pack
       meta: {},                         // declaration id -> {rule, edition, confirmed}
       heights: [],                      // editor rows (text fields)
       hRule: "", hEd: "", hConf: false,
       qList: "", qRule: "", qEd: "", qConf: false,
-      reg: { state: "", authority: "", address: "", category: "", fee: "", validity: "", rule: "", edition: "", confirmed: false },
+      reg: { state: "", authority: "", address: "", category: "", fee: "", lastUpdate: "", rule: "", edition: "", confirmed: false },
       docs: ""
     };
   }
@@ -33,9 +34,22 @@
     try {
       var raw = localStorage.getItem(KEY);
       if (raw) S = Object.assign(freshState(), JSON.parse(raw));
-      if (!S.reg) S.reg = freshState().reg;
+      fillReg();
     } catch (e) { S = freshState(); }
   }
+  /* a record saved before a field existed gets the field empty; nothing saved is dropped
+     (a saved `validity` stays in S.reg so the out-of-date notice can show it) */
+  function fillReg() {
+    S.reg = Object.assign(freshState().reg, (S.reg && typeof S.reg === "object") ? S.reg : {});
+    if (PACK_IDS.indexOf(S.packType) < 0) S.packType = "single";
+  }
+  var PACK_OPTS = [{ v: "single", t: "a single package" }, { v: "combination", t: "a combination package" },
+    { v: "group", t: "a group package" }];
+  var PACK_IDS = PACK_OPTS.map(function (o) { return o.v; });
+  var DOT_OPTS = [{ v: "", t: "— not answered —" },
+    { v: "na", t: "Not a soap, shampoo, toothpaste or cosmetic — no dot" },
+    { v: "green", t: "Green dot (vegetarian)" }, { v: "brown", t: "Red/brown dot (non-vegetarian)" }];
+  var DOT_IDS = DOT_OPTS.map(function (o) { return o.v; });
 
   /* ---------------- selects: every option carries an explicit value ---------------- */
   function fillSelect(sel, items, value) {
@@ -54,6 +68,7 @@
     return allowed.indexOf(v) >= 0 ? v : null;   // an unrecognised value is rejected, not used
   }
   var UNIT_OPTS = R.UNITS.map(function (u) { return { v: u.id, t: u.symbol + " — " + u.name }; });
+  var REF_OPTS = [{ v: "", t: "as rule 6(11) sets" }].concat(UNIT_OPTS);
   var UNIT_IDS = R.UNITS.map(function (u) { return u.id; });
   var APPLIES_OPTS = [{ v: "all", t: "every declaration" }].concat(DECLS.map(function (d) {
     return { v: d.id, t: d.label.length > 34 ? d.label.slice(0, 32) + "…" : d.label };
@@ -117,12 +132,26 @@
     return { base: q.base, unit: q.unit, error: null };
   }
 
-  function refQty() {
-    var q = P.parseQuantity(S.refVal, S.refUnit);
+  /* Empty reference = the rule 6(11) unit for this pack. A reference you set yourself is used,
+     but if it is not the rule 6(11) unit it is named as out of date and keeps the panel a draft. */
+  function refQty(net) {
+    var rr = (net && net.unit && net.base != null) ? P.unitPriceReference(net.unit.kind, net.base) : null;
+    if (!String(S.refVal || "").trim() && !S.refUnit) {
+      if (!rr || !rr.unitId) return { base: null, unit: null, error: "Enter the net quantity first.", auto: true };
+      var u = R.unit(rr.unitId);
+      return { base: u.factor, unit: u, label: "1 " + u.symbol, error: null, auto: true };
+    }
+    var q = P.parseQuantity(S.refVal, S.refUnit || "g");
     if (q.error || q.empty || q.base <= 0) {
       return { base: null, unit: q.unit, error: q.error || "Set a reference quantity greater than zero." };
     }
-    return { base: q.base, unit: q.unit, error: null };
+    var out = { base: q.base, unit: q.unit, label: P.formatNetQuantity(S.refVal, q.unit.id), error: null };
+    if (rr && rr.unitId && !rr.notNeeded && q.base !== R.unit(rr.unitId).factor) {
+      out.outdated = "Your saved reference, per " + out.label + ", is not a unit " + R.UNIT_PRICE_RULE.rule +
+        " allows (in this form since 1 January 2024; per 100 g or per 100 ml is not one of them). For this pack it is per 1 " +
+        R.unit(rr.unitId).symbol + ".";
+    }
+    return out;
   }
 
   /* editor rows -> engine rows; a row this tool cannot read is reported, never skipped silently */
@@ -163,7 +192,7 @@
     var fee = num(S.reg.fee, 2);
     d.fee = { state: S.reg.state, authority: S.reg.authority, address: S.reg.address,
       category: S.reg.category, feePaise: (fee.error || fee.empty) ? null : fee.minor,
-      validity: S.reg.validity, rule: S.reg.rule, edition: S.reg.edition,
+      lastUpdate: S.reg.lastUpdate, rule: S.reg.rule, edition: S.reg.edition,
       confirmed: !!(S.reg.confirmed && String(S.reg.rule).trim() && String(S.reg.edition).trim()) };
     return { data: d, problems: problems, listError: list.error };
   }
@@ -192,9 +221,10 @@
     }
     if (d.kind === "derived") {
       if (!ctx.unit || ctx.unit.error || ctx.unit.paise == null) return "";
-      return join("₹ " + P.formatRupees(ctx.unit.paise) + " per " +
-        P.formatNetQuantity(S.refVal, S.refUnit));
+      if (!ctx.upr.required) return "";
+      return join("₹ " + P.formatRupees(ctx.unit.paise) + " per " + ctx.ref.label);
     }
+    if (d.kind === "dot") return (S.values[d.id] === "green" || S.values[d.id] === "brown") ? "\u25CF" : "";
     return String(S.values[d.id] || "").trim();
   }
 
@@ -206,7 +236,14 @@
       if (a.empty) return "the retail sale price in rupees has not been entered";
       return null;
     }
-    if (d.kind === "derived") return ctx.unit ? ctx.unit.error : "the unit sale price could not be worked out";
+    if (d.kind === "derived") {
+      if (!ctx.upr.required) return null;
+      return ctx.unit ? ctx.unit.error : "the unit sale price could not be worked out";
+    }
+    if (d.kind === "dot") {
+      var v = S.values[d.id] || "";
+      if (v === "" || DOT_IDS.indexOf(v) < 0) return "say whether this pack is a soap, shampoo, toothpaste or cosmetic, and which dot it carries";
+    }
     return null;
   }
 
@@ -253,10 +290,12 @@
           '<input type="text" id="pre-mrp" autocomplete="off" placeholder="as the Rules require"></div>';
       } else if (d.kind === "derived") {
         fields.innerHTML =
-          '<div class="field wide"><label>Computed</label><div class="inp"><input type="text" id="unit-out" readonly tabindex="-1"></div>' +
+          '<div class="field wide"><label for="unit-out">Computed</label><div class="inp"><input type="text" id="unit-out" readonly tabindex="-1"></div>' +
           '<p class="fine" id="unit-exact"></p></div>' +
           '<div class="field"><label for="pre-unitprice">Words printed before it <span class="hint">prescribed — yours to supply</span></label>' +
           '<input type="text" id="pre-unitprice" autocomplete="off"></div>';
+      } else if (d.kind === "dot") {
+        fields.innerHTML = '<div class="field wide"><label for="v-' + d.id + '">This pack is</label><select id="v-' + d.id + '"></select></div>';
       } else {
         var tag = (d.lines > 1) ? 'textarea rows="' + d.lines + '" id="v-' + d.id + '"></textarea' : 'input type="text" id="v-' + d.id + '" autocomplete="off"';
         fields.innerHTML = '<div class="field wide"><label for="v-' + d.id + '">Exactly as it will be printed</label><' + tag + '></div>';
@@ -294,6 +333,12 @@
         bindText($("pre-mrp"), function (v) { S.prefix.mrp = v; }, S.prefix.mrp || "");
       } else if (d.kind === "derived") {
         bindText($("pre-unitprice"), function (v) { S.prefix.unitprice = v; }, S.prefix.unitprice || "");
+      } else if (d.kind === "dot") {
+        fillSelect($("v-" + d.id), DOT_OPTS, S.values[d.id] || "");
+        $("v-" + d.id).addEventListener("change", function () {
+          var v = readSelect($("v-" + d.id), DOT_IDS);
+          S.values[d.id] = v == null ? "" : v; render();
+        });
       } else {
         bindText($("v-" + d.id), function (v) { S.values[d.id] = v; }, S.values[d.id] || "");
       }
@@ -354,7 +399,12 @@
     $("p-dim-err").className = "fine" + (dims.error ? " bad-text" : "");
 
     var c = compiledData(), data = c.data;
-    var net = netQty(), ref = refQty();
+    var net = netQty(), ref = refQty(net);
+    var upr = (net.unit && net.base != null) ? P.unitPriceRequired(S.packType, net.unit.kind, net.base)
+      : { required: S.packType === "single", why: S.packType === "single" ? "" : "not required on a " + S.packType + " package" };
+    $("ref-auto").textContent = ref.auto ? (ref.unit ? "Using the " + R.UNIT_PRICE_RULE.rule + " unit for this pack: per " + ref.label + "." : "") : "";
+    $("ref-old").textContent = ref.outdated || "";
+    $("ref-old-box").hidden = !ref.outdated;
     $("q-unit-hint").textContent = "in " + (net.unit ? net.unit.symbol : "the pack's unit");
     $("q-err").textContent = c.listError || "";
     $("q-err").className = "fine" + (c.listError ? " bad-text" : "");
@@ -365,7 +415,9 @@
       ? "The tick is not counted until the rule and the edition are both recorded." : "";
 
     var unit = null;
-    if (!net.error && net.base != null && !ref.error) {
+    if (!upr.required) {
+      unit = { paise: null, error: null, notRequired: upr.why };
+    } else if (!net.error && net.base != null && !ref.error) {
       var a = num(S.mrpAmt, 2);
       if (!a.error && !a.empty) {
         unit = P.unitSalePrice(a.minor, net.base, ref.base, net.unit.kind, ref.unit.kind);
@@ -376,21 +428,25 @@
       unit = { paise: null, error: net.error || ref.error || "Enter the net quantity and the reference quantity." };
     }
     if ($("unit-out")) {
-      $("unit-out").value = unit.paise == null ? "—"
-        : "₹ " + P.formatRupees(unit.paise) + " per " + P.formatNetQuantity(S.refVal, S.refUnit);
-      $("unit-exact").textContent = unit.paise == null ? (unit.error || "")
+      $("unit-out").value = unit.notRequired ? "not required" : unit.paise == null ? "—"
+        : "₹ " + P.formatRupees(unit.paise) + " per " + ref.label;
+      $("unit-exact").textContent = unit.notRequired ? "Not required on this pack: " + unit.notRequired + "."
+        : unit.paise == null ? (unit.error || "")
         : (unit.exact ? "Exact: no rounding was needed."
           : "Exact value " + unit.exactText + " paise, rounded " + (unit.roundedUp ? "up" : "down") + " to " + unit.paise + " paise (half up).");
       $("unit-exact").className = "fine" + (unit.paise == null ? " bad-text" : "");
     }
 
-    var ctx = { net: net, ref: ref, unit: unit };
+    var ctx = { net: net, ref: ref, unit: unit, upr: upr };
     var order = declOrder();
     var ratioProbe = $("panel");
     var fields = order.map(function (d) {
       var h = P.heightFor(data, { declId: d.id, kind: net.unit ? net.unit.kind : null,
         netBase: net.base, panelAreaMm2: dims.areaC });
-      return { id: d.id, label: d.label, required: d.required, kind: d.kind,
+      return { id: d.id, label: d.label, required: d.id === "unitprice" ? upr.required : d.required, kind: d.kind,
+        blankNote: d.id === "unitprice" && !upr.required ? "not required: " + upr.why
+          : (d.kind === "dot" && S.values[d.id] === "na") ? "does not apply to this pack" : "",
+        dot: d.kind === "dot" ? S.values[d.id] : "",
         rule: metaOf(d.id).rule, edition: metaOf(d.id).edition, confirmed: metaConfirmed(d.id),
         valueText: printedText(d, ctx), valueError: valueErrorFor(d, ctx), height: h };
     });
@@ -398,6 +454,7 @@
     var status = P.panelStatus(fields, data);
     if (c.problems.length) { status.blockers.unshift({ code: "row-error", text: "Height rows this tool could not read", items: c.problems }); status.draft = true; }
     if (dims.error) { status.blockers.unshift({ code: "dims", text: dims.error, items: [] }); status.draft = true; }
+    if (upr.required && ref.outdated) { status.blockers.unshift({ code: "ref-outdated", text: "The unit sale price is worked out per a reference that is not the " + R.UNIT_PRICE_RULE.rule + " unit", items: [ref.outdated] }); status.draft = true; }
 
     drawPanel(fields, dims, status.draft);
     measureBack(fields, data, net);
@@ -425,10 +482,16 @@
     }
     fields.forEach(function (f) {
       var line = document.createElement("div");
-      line.className = "pline" + (f.valueText ? "" : " blank");
+      line.className = "pline" + (f.valueText ? "" : " blank") + (f.valueText && f.dot ? " pdot-" + f.dot : "");
       line.setAttribute("data-decl", f.id);
       line.style.marginBottom = R.PANEL.gapMm + "mm";
-      line.textContent = f.valueText || ("[" + f.label + " \u2014 not entered]");
+      line.textContent = f.valueText || ("[" + f.label + " \u2014 " + (f.blankNote || "not entered") + "]");
+      if (f.valueText && f.dot) {
+        var sr = document.createElement("span");
+        sr.className = "sr";
+        sr.textContent = f.dot === "green" ? " green dot" : " red/brown dot";
+        line.appendChild(sr);
+      }
       el.appendChild(line);
       // the ratio depends on the weight and family actually applied to THIS line, so measure it here
       var ratio = capRatio(line);
@@ -550,13 +613,22 @@
   /* ---------------- registration cover sheet ---------------- */
   function drawPack(data) {
     var st = P.registrationStatus(data.fee);
+    var fn = P.registrationFeeNote(data.fee.feePaise);
+    $("r-fee-note").textContent = fn.text;
+    $("r-fee-note").className = "fine" + (fn.differs ? " bad-text" : "");
+    // a validity saved before 1 June 2026 is kept, named and offered for removal — never dropped silently
+    var oldV = String(S.reg.validity || "").trim();
+    $("r-valid-box").hidden = !oldV;
+    $("r-valid-old").textContent = oldV ? "You saved a validity of “" + oldV + "”. From 1 June 2026 (" +
+      R.REGISTRATION.noExpirySource + ") a registration under " + R.REGISTRATION.rule +
+      " no longer expires, so this tool no longer prints a validity line. If your certificate was issued before 1 June 2026 with a validity date, check on the portal how the change applies to it." : "";
     var rows = [
       ["State / Union Territory", data.fee.state],
       ["Authority applied to", data.fee.authority],
       ["Office address", data.fee.address],
       ["Registering as", data.fee.category],
       ["Fee", data.fee.feePaise == null ? "" : "₹ " + P.formatRupees(data.fee.feePaise)],
-      ["Validity", data.fee.validity],
+      ["Last yearly online update (an existing registration)", data.fee.lastUpdate],
       ["Rule / notification relied on", data.fee.rule],
       ["Edition / date of that source", data.fee.edition],
       ["Applicant (manufacturer / packer / importer)", String(S.values.packer || "")],
@@ -580,7 +652,8 @@
     html += '<ul class="pack-notes">' + (docs
       ? docs.split("\n").filter(function (l) { return l.trim(); }).map(function (l) { return "<li>" + esc(l.trim()) + "</li>"; }).join("")
       : '<li><span class="blank">No documents listed. This tool ships no checklist — what a State requires varies, and a remembered list would read as complete when it is not.</span></li>') + "</ul>";
-    html += '<div class="pack-foot">Prepared with the Open MSME LMPC declaration helper. Registration under the Legal Metrology Act, 2009 is granted by the State Controller of Legal Metrology; the authority, fee and validity above were entered by the applicant and are not verified by this tool. Check them against what your State publishes now before applying.</div>';
+    var G = R.REGISTRATION;
+    html += '<div class="pack-foot">Prepared with the Open MSME LMPC declaration helper. Under ' + G.rule + ' of the Legal Metrology (Packaged Commodities) Rules, 2011 the application goes to ' + esc(G.applyTo) + ', within ' + G.withinDays + ' days of starting to pack or import, with a fee of ₹ ' + P.formatRupees(G.feePaise) + ' (₹ ' + P.formatRupees(G.alterationFeePaise) + ' for an alteration). From 1 June 2026 (' + esc(G.noExpirySource) + ') the registration does not expire; the holder updates it once a year on the online portal — check the portal for when that update falls due. The particulars above were entered by the applicant and are not verified by this tool.</div>';
     $("pack").innerHTML = html;
   }
 
@@ -604,9 +677,10 @@
     $("q-conf").checked = !!S.qConf;
     $("q-conf").addEventListener("change", function () { S.qConf = $("q-conf").checked; render(); });
     bindText($("ref-val"), function (v) { S.refVal = v; }, S.refVal);
-    fillSelect($("ref-unit"), UNIT_OPTS, S.refUnit);
+    fillSelect($("ref-unit"), REF_OPTS, S.refUnit);
     $("ref-unit").addEventListener("change", function () {
-      S.refUnit = readSelect($("ref-unit"), UNIT_IDS) || S.refUnit; render();
+      var v = readSelect($("ref-unit"), [""].concat(UNIT_IDS));
+      S.refUnit = v == null ? S.refUnit : v; render();
     });
     bindText($("ref-rule"), function (v) { S.refRule = v; }, S.refRule);
     bindText($("ref-ed"), function (v) { S.refEd = v; }, S.refEd);
@@ -625,7 +699,15 @@
       $("r-fee-err").textContent = f.error || "";
       $("r-fee-err").className = "fine" + (f.error ? " bad-text" : "");
     }, S.reg.fee);
-    bindText($("r-valid"), function (v) { S.reg.validity = v; }, S.reg.validity);
+    bindText($("r-lastupd"), function (v) { S.reg.lastUpdate = v; }, S.reg.lastUpdate);
+    $("r-valid-drop").addEventListener("click", function () { delete S.reg.validity; render(); });
+    fillSelect($("p-type"), PACK_OPTS, S.packType);
+    $("p-type").addEventListener("change", function () {
+      S.packType = readSelect($("p-type"), PACK_IDS) || "single"; render();
+    });
+    $("ref-use-rule").addEventListener("click", function () {
+      S.refVal = ""; S.refUnit = ""; $("ref-val").value = ""; $("ref-unit").value = ""; render();
+    });
     bindText($("r-rule"), function (v) { S.reg.rule = v; }, S.reg.rule);
     bindText($("r-ed"), function (v) { S.reg.edition = v; }, S.reg.edition);
     $("r-conf").checked = !!S.reg.confirmed;
@@ -663,7 +745,7 @@
           if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
           S = Object.assign(freshState(), parsed);
           if (!Array.isArray(S.heights)) S.heights = [];
-          if (!S.reg || typeof S.reg !== "object") S.reg = freshState().reg;
+          fillReg();
           boot(true);
           msg("Imported. Check every confirmation tick — a tick that came in with a file is somebody else's check, not yours.");
         } catch (e) {
@@ -705,7 +787,7 @@
     var pairs = [["p-w", S.panelW], ["p-h", S.panelH], ["h-rule", S.hRule], ["h-ed", S.hEd],
       ["q-list", S.qList], ["q-rule", S.qRule], ["q-ed", S.qEd], ["ref-val", S.refVal],
       ["ref-rule", S.refRule], ["ref-ed", S.refEd], ["r-state", S.reg.state], ["r-auth", S.reg.authority],
-      ["r-addr", S.reg.address], ["r-fee", S.reg.fee], ["r-valid", S.reg.validity],
+      ["r-addr", S.reg.address], ["r-fee", S.reg.fee], ["r-lastupd", S.reg.lastUpdate],
       ["r-rule", S.reg.rule], ["r-ed", S.reg.edition], ["r-docs", S.docs]];
     pairs.forEach(function (p) { var el = $(p[0]); if (el) el.value = p[1] == null ? "" : p[1]; });
     $("h-conf").checked = !!S.hConf;
@@ -713,6 +795,7 @@
     $("r-conf").checked = !!S.reg.confirmed;
     $("ref-unit").value = S.refUnit;
     $("r-cat").value = S.reg.category;
+    $("p-type").value = S.packType;
   }
 
   load();

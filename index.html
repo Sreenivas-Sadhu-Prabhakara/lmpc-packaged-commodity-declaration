@@ -8,7 +8,7 @@
   <meta name="description" content="Lay out the Legal Metrology declarations for a pre-packaged commodity — net quantity, retail sale price, unit sale price, packer identity, month of packing — at real printed character heights you load from your own copy of the Packaged Commodities Rules, and assemble the LMPC registration particulars. Nothing is claimed to be compliant.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="LMPC packaged-commodity declaration &amp; registration helper · Open MSME">
-  <meta property="og:description" content="A metrology declaration builder that ships no height table, no standard-quantity list and no fee schedule — you load them from the current Rules, and until you do the panel stays an unverified draft.">
+  <meta property="og:description" content="A metrology declaration builder that ships no height table and no standard-quantity list — you load them from the current Rules, and until you do the panel stays an unverified draft.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/style.css">
@@ -46,7 +46,7 @@
       <div class="note bad" id="top-warning">
         <strong>Read this first. This tool does not make any package compliant and never says it is.</strong>
         <ul>
-          <li><strong>It ships no minimum character-height table, no standard-quantity list and no registration fee.</strong> Those are the figures an inspector measures and charges against. A remembered height here would print labels that fail a ruler and earn exactly the penalty this tool exists to avoid. You load them from your own copy of the Rules, stamped with the rule and the edition you read.</li>
+          <li><strong>It ships no minimum character-height table and no standard-quantity list.</strong> Those are the figures an inspector measures and charges against. A remembered height here would print labels that fail a ruler and earn exactly the penalty this tool exists to avoid. You load them from your own copy of the Rules, stamped with the rule and the edition you read.</li>
           <li><strong>With nothing loaded, the panel is drawn only as an unverified draft</strong> — at this tool's own drawing size, which carries no authority — and it says so on screen and on every printed copy.</li>
           <li><strong>The panel layout is this tool's own working layout</strong>, not a prescribed one. Its single source is <code>assets/rules.js</code>.</li>
           <li><strong>Compliance must be verified against the current Rules before anything is printed.</strong> That is your job, not this tool's.</li>
@@ -67,11 +67,15 @@
             <input type="text" id="p-h" inputmode="decimal" autocomplete="off" placeholder="100">
           </div>
           <div class="field">
-            <label>Panel area <span class="hint">used for area-based height rows</span></label>
+            <label for="p-area">Panel area <span class="hint">used for area-based height rows</span></label>
             <div class="inp"><input type="text" id="p-area" readonly tabindex="-1"></div>
           </div>
         </div>
         <p class="fine" id="p-dim-err" role="status"></p>
+        <div class="row3">
+          <div class="field"><label for="p-type">This pack is</label><select id="p-type"></select></div>
+          <div class="field wide"><p class="fine">A <strong>combination</strong> or <strong>group</strong> package, as the Rules define them, does not need a unit sale price. Check the definitions in rule 2 of your copy of the Rules before you choose one.</p></div>
+        </div>
 
         <h2 class="sec">The declarations</h2>
         <p class="fine">This is <strong>this tool's own working list</strong> of the declarations a retail pre-pack carries, drawn from the subject matter of the Packaged Commodities Rules, 2011. It is a starting list, not the prescribed list. For each one, write the rule you read it in and the edition of the Rules you read, then tick it. <strong>An unticked declaration keeps the whole panel a draft.</strong> If the Rules require a declaration that is not here, add it to <code>assets/rules.js</code>.</p>
@@ -83,7 +87,7 @@
 
         <h3 class="sub">Minimum character heights</h3>
         <p class="fine">One row per band of the height table in your copy of the Rules. Bands are inclusive at both ends; leave the upper limit blank for an open-ended top band. Where several rows cover a pack, <strong>the largest height binds</strong>. A pack no row covers is reported as <em>not in this tool's data</em> — never as "no minimum applies".</p>
-        <div class="hscroll">
+        <div class="hscroll" tabindex="0" role="region" aria-label="Height table">
           <table class="htable" id="h-table">
             <thead><tr>
               <th scope="col">Applies to</th><th scope="col">Measured on</th><th scope="col">Sold by</th>
@@ -112,9 +116,11 @@
         </div>
 
         <h3 class="sub sec">Unit sale price — the reference unit</h3>
-        <p class="fine">The unit sale price is arithmetic once you say what it is <em>per</em>. <strong>Which reference unit the Rules require for your commodity is a rule question, so it is yours to set</strong> — this tool does not choose it. The arithmetic is done in whole paise: <code>retail sale price × reference quantity ÷ net quantity</code>, <strong>rounded half up to the nearest paisa</strong>. The exact un-rounded figure is always shown alongside.</p>
+        <p class="fine">Rule 6(11), in this form since 1 January 2024, sets the unit: <strong>per gram</strong> below 1 kg and <strong>per kilogram</strong> above it, <strong>per millilitre</strong> below 1 litre and <strong>per litre</strong> above it, <strong>per number</strong> for goods sold by number. Per 100 g or per 100 ml is not one of them. It is not needed where it equals the retail sale price — a pack of exactly 1 kg, 1 litre or one piece. Leave the reference empty and this tool uses the rule 6(11) unit for the pack (source: <a href="https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf">the Rules as amended to 13 February 2026</a>). The arithmetic is done in whole paise: <code>retail sale price × reference quantity ÷ net quantity</code>, <strong>rounded half up to the nearest paisa</strong>. The exact un-rounded figure is always shown alongside.</p>
+        <p class="fine" id="ref-auto" role="status"></p>
+        <div class="note bad" id="ref-old-box" hidden><p id="ref-old"></p><div class="btnrow"><button class="btn ghost" id="ref-use-rule" type="button">Use the rule 6(11) unit</button></div></div>
         <div class="row3">
-          <div class="field"><label for="ref-val">Reference quantity</label><div class="inline"><input type="text" id="ref-val" inputmode="decimal" autocomplete="off" placeholder="100"><select id="ref-unit" aria-label="Reference unit"></select></div></div>
+          <div class="field"><label for="ref-val">Reference quantity <span class="hint">empty = rule 6(11)</span></label><div class="inline"><input type="text" id="ref-val" inputmode="decimal" autocomplete="off" placeholder="rule 6(11)"><select id="ref-unit" aria-label="Reference unit"></select></div></div>
           <div class="field"><label for="ref-rule">Rule / provision <span class="hint">check current rules</span></label><input type="text" id="ref-rule" autocomplete="off"></div>
           <div class="field"><label for="ref-ed">Edition you read</label><input type="text" id="ref-ed" autocomplete="off"></div>
         </div>
@@ -134,7 +140,7 @@
 
         <h3 class="sub spaced">Declared height against rendered height</h3>
         <p class="fine">A character height is a property of the <em>printed</em> output, not of the screen. CSS font size is the em size, not the height of a character: a 2&nbsp;mm font size prints digits about 1.4&nbsp;mm tall. This tool measures the ink height of the reference glyphs <code>H8</code> in the font actually applied to each line, and sizes the type so the character height comes out as declared. The column on the right is measured back from the size the browser actually applied.</p>
-        <div class="hscroll">
+        <div class="hscroll" tabindex="0" role="region" aria-label="Declared against rendered height">
           <table class="mtable" id="m-table">
             <thead><tr><th scope="col">Declaration</th><th scope="col">Required height</th><th scope="col">Where that comes from</th><th scope="col" class="num">Font size applied</th><th scope="col" class="num">Character height rendered</th></tr></thead>
             <tbody id="m-rows"></tbody>
@@ -158,7 +164,7 @@
 
       <section class="card" id="step-reg">
         <h2>4 · LMPC registration particulars</h2>
-        <p class="fine">Registration as a manufacturer, packer or importer under the Legal Metrology Act, 2009 is applied for to the <strong>State</strong> Controller of Legal Metrology. <strong>The authority, the address, the fee and the validity differ by State and have been revised</strong>, so this tool seeds none of them and will not guess. Enter them from the notification or fee schedule your State publishes, record where you got them, and tick. The fee is held in whole paise.</p>
+        <p class="fine">Registration as a manufacturer, packer or importer is one central rule, <strong>rule 27</strong> of the Packaged Commodities Rules, 2011. You apply to the <strong>Director of Legal Metrology (Centre) or the Controller of Legal Metrology (State)</strong> <strong>within 90 days</strong> of starting to pack or import, with a fee of <strong>₹ 500</strong> (₹ 100 for an alteration) (<a href="https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf">Rules as amended to 13 February 2026</a>). <strong>From 1 June 2026 the registration no longer expires</strong>: it stays valid until cancelled, and the holder updates its details <strong>once a year on the online portal</strong> — address, products made, packed or imported in the previous year, country of origin. A company also names the director responsible (<a href="https://teamleaseregtech.com/updates/article/56490/legal-metrology-packaged-commodities-third-amendment-rules-2026/">Third Amendment Rules 2026, G.S.R. 418(E), 29 May 2026</a>). This tool did not find the due date of the yearly update: check the portal. Enter the office and the fee you actually apply with, record where you got them, and tick. The fee is held in whole paise.</p>
         <div class="row3">
           <div class="field"><label for="r-state">State / Union Territory <span class="hint">check current rules</span></label><input type="text" id="r-state" autocomplete="off"></div>
           <div class="field"><label for="r-auth">Authority you apply to</label><input type="text" id="r-auth" autocomplete="off" placeholder="e.g. Controller of Legal Metrology, …"></div>
@@ -169,13 +175,15 @@
         </div>
         <div class="row4">
           <div class="field"><label for="r-fee">Fee <span class="hint">₹</span></label><input type="text" id="r-fee" inputmode="decimal" autocomplete="off"></div>
-          <div class="field"><label for="r-valid">Validity</label><input type="text" id="r-valid" autocomplete="off" placeholder="as notified"></div>
+          <div class="field"><label for="r-lastupd">Last yearly update done on <span class="hint">existing registrations</span></label><input type="date" id="r-lastupd" autocomplete="off"></div>
           <div class="field"><label for="r-rule">Rule / notification</label><input type="text" id="r-rule" autocomplete="off"></div>
           <div class="field"><label for="r-ed">Edition / date</label><input type="text" id="r-ed" autocomplete="off"></div>
         </div>
         <p class="fine" id="r-fee-err" role="status"></p>
-        <label class="tick"><input type="checkbox" id="r-conf"><span>I took the authority, fee and validity above from the source named here and checked them against what my State publishes now.</span></label>
-        <div class="field mt"><label for="r-docs">Documents enclosed <span class="hint">your own list — this tool ships none, because what a State asks for varies</span></label><textarea id="r-docs" rows="4" placeholder="One per line."></textarea></div>
+        <p class="fine" id="r-fee-note" role="status"></p>
+        <div class="note bad" id="r-valid-box" hidden><p id="r-valid-old"></p><div class="btnrow"><button class="btn ghost" id="r-valid-drop" type="button">Remove the saved validity</button></div></div>
+        <label class="tick"><input type="checkbox" id="r-conf"><span>I took the authority and fee above from the source named here and checked them against the current Rules and the portal.</span></label>
+        <div class="field mt"><label for="r-docs">Documents enclosed <span class="hint">your own list — this tool ships none</span></label><textarea id="r-docs" rows="4" placeholder="One per line."></textarea></div>
 
         <div id="pack-print-area">
           <div class="pack" id="pack"></div>
@@ -186,19 +194,19 @@
       <section class="prose">
         <h2>What this tool does, and what it refuses to do</h2>
         <p>It does three things. It <strong>computes</strong> the unit sale price from the retail sale price, the net quantity and the reference unit you set — in whole paise, by exact integer arithmetic, with the rounding rule stated and the un-rounded figure shown beside it. It <strong>formats</strong> the net quantity you enter, validating its structure and normalising the unit symbol, without rounding it, because the rounding rule for net quantity is a rule and not this tool's to invent. And it <strong>renders</strong> the declarations at a real physical size, so a character height declared in millimetres measures that in the printed output.</p>
-        <p>It refuses to supply the figures that decide whether a package passes. The minimum character heights are prescribed by net quantity and by the area of the principal display panel; they are what an inspector measures. The permitted pack sizes, the registration fee and the jurisdiction are likewise prescribed, and the last two differ by State. None of them is in this tool. Each is loaded by you and stamped with the rule and the edition you read it in, which is shown on screen beside every figure that rests on it.</p>
+        <p>It refuses to supply the figures that decide whether a package passes. The minimum character heights are prescribed by net quantity and by the area of the principal display panel; they are what an inspector measures. The permitted pack sizes are likewise prescribed. They are not in this tool. Each is loaded by you and stamped with the rule and the edition you read it in, which is shown on screen beside every figure that rests on it.</p>
         <p>It never calls the output compliant. The strongest thing it will say is that you checked it — and it prints, on the panel itself, that compliance has to be verified against the current Rules before printing.</p>
 
         <h2>Why the character height is the sharp edge</h2>
         <p>A declaration that is present but too small is still a contravention, and it is the easiest one to find: an inspector measures it. On a screen there is no such thing as a millimetre — there is a CSS millimetre, which a browser renders as <code>96/25.4</code> pixels and prints as a real millimetre only when the print scale is 100%. Worse, the size you set type at is not the height of a character: the em size includes space above the capitals and below the baseline, so setting a 2&nbsp;mm font gives roughly a 1.4&nbsp;mm character. A tool that confuses the two produces a panel that looks right on screen and prints a fifth too small. This one measures the ink height of a capital and a numeral in the font actually applied, divides the required height by that ratio to get the font size, and then reports what it measured back — and prints a 50&nbsp;mm bar so you can check the print scale with a ruler before trusting any of it.</p>
 
         <h2>The rounding rule for the unit sale price</h2>
-        <p>Unit sale price is <code>retail sale price × reference quantity ÷ net quantity</code>. All three are held as exact integers — paise for money, milligrams, microlitres or pieces for quantity — and the division is done once, in integer arithmetic, <strong>rounded half up to the nearest paisa</strong>: an exact half paisa rounds up. Three boundaries are worth knowing, and all three are covered by the test suite. A pack that is an <strong>exact multiple</strong> of the reference unit gives an exact figure. A price that <strong>does not divide evenly</strong> is rounded and marked as rounded, with the un-rounded value shown. A pack <strong>smaller than the reference unit</strong> gives a unit price higher than the pack price, which is correct and often surprising: a 50&nbsp;g sachet at ₹30 is ₹60 per 100&nbsp;g.</p>
+        <p>Unit sale price is <code>retail sale price × reference quantity ÷ net quantity</code>. All three are held as exact integers — paise for money, milligrams, microlitres or pieces for quantity — and the division is done once, in integer arithmetic, <strong>rounded half up to the nearest paisa</strong>: an exact half paisa rounds up. Three boundaries are worth knowing, and all three are covered by the test suite. A pack that is an <strong>exact multiple</strong> of the reference unit gives an exact figure. A price that <strong>does not divide evenly</strong> is rounded and marked as rounded, with the un-rounded value shown. A pack <strong>smaller than the reference unit</strong> gives a unit price higher than the pack price, which is correct and often surprising: a 500&nbsp;mg sachet at ₹5 is ₹10.00 per g.</p>
 
         <h2>Related Open MSME tools</h2>
         <p>The Legal Metrology declarations sit beside, not instead of, the food-safety label. For FSSAI licensing, display and hygiene see the <a href="https://sreenivas-sadhu-prabhakara.github.io/fssai-licence-tier-display-kit/">FSSAI licence tier &amp; display kit</a>; for the annual return a licensee has to file, the <a href="https://sreenivas-sadhu-prabhakara.github.io/fssai-annual-return-d1-d2-filer/">FSSAI annual return (D1/D2) filer</a>. Outside food, the <a href="https://sreenivas-sadhu-prabhakara.github.io/apparel-care-fiber-content-label/">apparel care &amp; fibre-content label generator</a> faces the same problem this one does from the other side — there, as here, the artifact the tool draws is the thing the regulation prescribes, so both of them hand the prescribed content back to the operator to load and verify rather than printing a remembered version of it.</p>
 
-        <div class="note">Not legal advice, not an application, and not a compliance check. Check every declaration, height, pack size, fee and jurisdiction against the current Legal Metrology (Packaged Commodities) Rules, 2011 and your State's notifications before you print a label or file anything.</div>
+        <div class="note">Not legal advice, not an application, and not a compliance check. Check every declaration, height, pack size and fee against the current Legal Metrology (Packaged Commodities) Rules, 2011 and the registration portal before you print a label or file anything.</div>
       </section>
     </div>
   </main>

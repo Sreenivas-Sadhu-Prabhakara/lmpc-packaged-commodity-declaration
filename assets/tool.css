@@ -26,7 +26,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color:var(--b
 /* chips */
 .chip { font-family:var(--mono); font-size:.68rem; padding:2px 7px; border-radius:999px; border:1px solid var(--line-2); white-space:nowrap; color:var(--ink-3); }
 .chip.ok { color:var(--ok); border-color:color-mix(in srgb,var(--ok) 40%,var(--line)); }
-.chip.warnc { color:var(--warn); border-color:color-mix(in srgb,var(--warn) 45%,var(--line)); }
+.chip.warnc { color:color-mix(in srgb,var(--warn) 85%,var(--ink)); border-color:color-mix(in srgb,var(--warn) 45%,var(--line)); }
 .chip.bad { color:var(--bad); border-color:color-mix(in srgb,var(--bad) 45%,var(--line)); }
 
 /* declaration blocks */
@@ -76,7 +76,10 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color:var(--b
 .panel { background:#fff; color:#000; box-shadow:0 2px 12px rgba(0,0,0,.18); position:relative; margin:0 auto; box-sizing:border-box; }
 .panel .pline { margin:0; color:#000; font-weight:600; line-height:1.18; overflow-wrap:anywhere; }
 .panel .pline .plabel { font-weight:400; }
-.panel .pline.blank { color:#9a9a9a; font-style:italic; font-weight:400; }
+.panel .pline.blank { color:#666; font-style:italic; font-weight:400; }
+/* the green or red/brown dot, rule 6(4A)(d): printed in colour */
+.panel .pline.pdot-green { color:#1a7f37; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.panel .pline.pdot-brown { color:#8a3a12; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 .panel .pstamp { font-family:var(--mono); color:#b91c1c; border:1.5px solid #b91c1c; text-align:center; font-weight:700; letter-spacing:.03em; }
 .panel .pfoot { color:#555; border-top:.3mm solid #999; }
 .panel .prule { border:.3mm solid #000; border-right:none; position:relative; }
@@ -105,7 +108,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color:var(--b
 .pack-table th { text-align:left; width:38%; padding:7px 8px; border:1px solid #c9c7bf; background:#f3f2ee; color:#45434d; font-weight:600; vertical-align:top; }
 .pack-table td { padding:7px 8px; border:1px solid #c9c7bf; vertical-align:top; }
 .pack-table td.mono { font-family:var(--mono); }
-.pack-table .blank { color:#8d8a95; font-style:italic; }
+.pack-table .blank { color:#5f5c68; font-style:italic; }
 .pack-notes { font-size:9pt; color:#45434d; margin:14px 0 0; padding-left:16px; }
 .pack-foot { font-size:8pt; color:#6c6a76; margin-top:12px; border-top:1px solid #c9c7bf; padding-top:8px; }
 @media print { body[data-print="pack"] .pack { box-shadow:none; padding:0; } }
