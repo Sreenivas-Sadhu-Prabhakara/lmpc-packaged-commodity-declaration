@@ -68,7 +68,7 @@ It is built to refuse to guess the figures that decide whether a package passes:
    registration, the source you relied on, and your own list of enclosures. It is a cover sheet,
    not an application. A *validity* saved by an earlier version is kept, named as out of date since
    1 June 2026, no longer printed, and removed only when you press *Remove the saved validity*.
-7. **The green or red/brown dot.** For soap, shampoo, toothpaste and cosmetics, the dot goes at the
+7. **The green or red/brown dot.** For soap, shampoo, toothpaste, other cosmetics and toiletries (green: vegetarian origin; red or brown: non-vegetarian origin), the dot goes at the
    top of the principal display panel (rule 6(4A)(d)). You say whether the pack is one of them; an
    unanswered question keeps the panel a draft.
 8. **Export / import.** Everything stays in this browser. Export as JSON to keep a copy or hand a
@@ -95,7 +95,7 @@ unit-sale-price unit, the dot), all in the SOURCED block of `assets/rules.js`, c
 | Minimum character heights, by net quantity and panel area | the Rules above | **Not shipped.** You load the table; each figure carries the rule and edition you read |
 | Standard / specified quantities for a commodity | the Rules above | **Not shipped.** You paste the list; empty reads as *not checked* |
 | The reference unit for the unit sale price | **rule 6(11)**, in this form from 1 January 2024 — [Rules as amended to 13 February 2026](https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf) | **Shipped.** Per g / kg, ml / l, number; not needed where it equals the retail price; not required on combination or group packages |
-| Green or red/brown dot on soap, shampoo, toothpaste, cosmetics, at the top of the panel | **rule 6(4A)(d)**, Fourth Amendment Rules 2026, G.S.R. 826(E), 21 September 2026 (it replaced rule 6(8); treated as already required) — [note on the amendment](https://teamleaseregtech.com/updates/article/59727/legal-metrology-packaged-commodities-fourth-amendment-rules-2026) | **Shipped** as a declaration you answer |
+| Green (vegetarian origin) or red/brown (non-vegetarian origin) dot on soap, shampoo, toothpaste, other cosmetics and toiletries, at the top of the panel | **rule 6(4A)(d)**, Fourth Amendment Rules 2026, G.S.R. 826(E), 21 September 2026 (it replaced rule 6(8); treated as already required) — [note on the amendment](https://teamleaseregtech.com/updates/article/59727/legal-metrology-packaged-commodities-fourth-amendment-rules-2026) | **Shipped** as a declaration you answer |
 | The wording that must accompany each figure | the Rules above | **Not shipped.** The tool prints only words you type |
 | Registration: Director (Centre) or Controller (State), within 90 days, ₹ 500 (₹ 100 alteration) | **rule 27** — [Rules as amended to 13 February 2026](https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf) | **Stated**; the fee you enter is compared with it |
 | No expiry, yearly online update, from **1 June 2026** | Third Amendment Rules 2026, G.S.R. 418(E), 29 May 2026 — [note on the amendment](https://teamleaseregtech.com/updates/article/56490/legal-metrology-packaged-commodities-third-amendment-rules-2026/) | **Stated**; due date of the yearly update not found — check the portal |
@@ -118,7 +118,7 @@ Tests (Node 18+, no packages to install):
 node --test
 ```
 
-47 tests cover the exact-decimal parsing, the quantity conversions, the unit-sale-price boundaries
+50 tests cover the exact-decimal parsing (a comma only as a thousands separator), the quantity conversions, the unit-sale-price boundaries
 (exact multiple, non-dividing price, pack smaller than the reference unit, the exact half-paisa
 boundary, zero quantity, mismatched units), the height-band lookup (inclusive ends, open-ended top
 band, largest-binds, wrong commodity kind, empty table), the draft gating, the rule 6(11) unit

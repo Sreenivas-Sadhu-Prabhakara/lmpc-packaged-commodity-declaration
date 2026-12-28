@@ -21,8 +21,16 @@
      Returns { minor, empty, error }; exactly one of the three is meaningful. */
   function parseMinor(text, dp) {
     var raw = String(text == null ? "" : text).trim();
-    var s = raw.replace(/[,\s₹]/g, "");
+    var s = raw.replace(/[\s₹]/g, "");
     if (s === "") return { minor: null, empty: true, error: null };
+    // a comma only as a thousands separator, Indian (1,00,000) or international (100,000): "1,5" is refused, never read as 15
+    var whole = s.split(".")[0];
+    if (whole.indexOf(",") >= 0) {
+      if (!/^[1-9]\d?(,\d\d)*,\d{3}$/.test(whole) && !/^[1-9]\d{0,2}(,\d{3})+$/.test(whole)) {
+        return { minor: null, empty: false, error: "“" + raw + "”: a comma may only separate thousands, as in 1,000 or 1,00,000. Use a dot for decimals." };
+      }
+      s = s.replace(/,/g, "");
+    }
     if (!/^\d+(\.\d+)?$/.test(s)) {
       return { minor: null, empty: false, error: "“" + raw + "” is not a number. Digits only, no minus sign." };
     }
@@ -279,6 +287,11 @@
     function labels(a) { return a.map(function (f) { return f.label; }); }
   }
 
+  /* The lines drawn on the panel. A declaration that does not apply to this pack (the dot
+     answered "not a soap…", a unit sale price that is not required) is not printed and takes no
+     panel height, so it can neither appear on the label nor make the panel read as too small. */
+  function panelLines(fields) { return fields.filter(function (f) { return !f.notApplicable; }); }
+
   /* ---- rule 6(11): the reference unit the unit sale price is stated per -------------
      Returns { unitId, notNeeded, text }. notNeeded is true where the unit sale price would
      equal the retail sale price (a pack of exactly 1 kg, 1 l or one piece). */
@@ -333,7 +346,7 @@
     fontSizeMmForCapHeight: fontSizeMmForCapHeight, mmToPx: mmToPx, pxToMm: pxToMm, PX_PER_MM: PX_PER_MM,
     heightCheck: heightCheck, panelStatus: panelStatus, registrationStatus: registrationStatus,
     unitPriceReference: unitPriceReference, unitPriceRequired: unitPriceRequired,
-    registrationFeeNote: registrationFeeNote
+    registrationFeeNote: registrationFeeNote, panelLines: panelLines
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.LmpcPanel = api;

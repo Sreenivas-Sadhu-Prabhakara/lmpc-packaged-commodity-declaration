@@ -79,9 +79,9 @@
       { id: "consumercare", label: "Consumer care details — name, address, telephone or e-mail for complaints",
         kind: "text", lines: 3, required: true,
         hint: "Who a consumer contacts about the package." },
-      { id: "vegdot", label: "Green or red/brown dot — soap, shampoo, toothpaste, cosmetics",
+      { id: "vegdot", label: "Green or red/brown dot — soap, shampoo, toothpaste, cosmetics, toiletries",
         kind: "dot", required: false,
-        hint: "Soap, shampoo, toothpaste and cosmetics carry a green or a red/brown dot at the top of the principal display panel. Say whether this pack is one of them." },
+        hint: "Soap, shampoo, toothpaste, other cosmetics and toiletries carry a green dot (vegetarian origin) or a red or brown dot (non-vegetarian origin) at the top of the principal display panel (" + VEG_DOT.rule + ", " + VEG_DOT.source + "). Say whether this pack is one of them." },
       { id: "origin", label: "Country of origin",
         kind: "text", lines: 1, required: false,
         hint: "Required for imported packages. Leave blank if it does not apply to this pack." }

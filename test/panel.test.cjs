@@ -485,3 +485,33 @@ test("the green or red/brown dot is a declaration, first on the panel", () => {
   assert.match(R.VEG_DOT.rule, /6\(4A\)\(d\)/);
   assert.match(R.VEG_DOT.source, /G\.S\.R\. 826\(E\)/);
 });
+
+/* ======================= review fixes, 29 December 2026 ======================= */
+
+test("a comma is read only as a thousands separator (trap 25)", () => {
+  assert.equal(P.parseMinor("1,000", 2).minor, 100000);            // international
+  assert.equal(P.parseMinor("1,00,000", 2).minor, 10000000);       // Indian
+  assert.equal(P.parseMinor("100,000.50", 2).minor, 10000050);
+  assert.match(P.parseMinor("1,5", 3).error, /comma may only separate thousands/);     // decimal comma, not 15
+  assert.match(P.parseMinor("1,00,00", 2).error, /comma may only separate thousands/); // misplaced group, not 10000
+  assert.match(P.parseMinor("0,750", 3).error, /comma may only separate thousands/);
+  assert.match(P.parseQuantity("1,5", "kg").error, /comma/, "a net quantity of 1,5 kg is refused, not read as 15 kg");
+});
+
+test("a declaration that does not apply is not drawn on the panel", () => {
+  const fields = [
+    { id: "vegdot", notApplicable: true, valueText: "" },
+    { id: "commodity", notApplicable: false, valueText: "Toor dal" },
+    { id: "unitprice", notApplicable: true, valueText: "" },
+    { id: "origin", valueText: "" }                                  // blank but applicable: still drawn as a gap
+  ];
+  assert.deepEqual(P.panelLines(fields).map((f) => f.id), ["commodity", "origin"]);
+});
+
+test("the dot names toiletries and what each colour means, as rule 6(4A)(d) does", () => {
+  const dot = R.declarations().find((d) => d.id === "vegdot");
+  assert.match(dot.label, /toiletries/);
+  assert.match(dot.hint, /green dot \(vegetarian origin\)/);
+  assert.match(dot.hint, /red or brown dot \(non-vegetarian origin\)/);
+  assert.match(dot.hint, /6\(4A\)\(d\)/);
+});

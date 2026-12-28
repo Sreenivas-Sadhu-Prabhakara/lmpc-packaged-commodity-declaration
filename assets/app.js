@@ -47,8 +47,8 @@
     { v: "group", t: "a group package" }];
   var PACK_IDS = PACK_OPTS.map(function (o) { return o.v; });
   var DOT_OPTS = [{ v: "", t: "— not answered —" },
-    { v: "na", t: "Not a soap, shampoo, toothpaste or cosmetic — no dot" },
-    { v: "green", t: "Green dot (vegetarian)" }, { v: "brown", t: "Red/brown dot (non-vegetarian)" }];
+    { v: "na", t: "Not a soap, shampoo, toothpaste, cosmetic or toiletry — no dot" },
+    { v: "green", t: "Green dot (vegetarian origin)" }, { v: "brown", t: "Red/brown dot (non-vegetarian origin)" }];
   var DOT_IDS = DOT_OPTS.map(function (o) { return o.v; });
 
   /* ---------------- selects: every option carries an explicit value ---------------- */
@@ -242,7 +242,7 @@
     }
     if (d.kind === "dot") {
       var v = S.values[d.id] || "";
-      if (v === "" || DOT_IDS.indexOf(v) < 0) return "say whether this pack is a soap, shampoo, toothpaste or cosmetic, and which dot it carries";
+      if (v === "" || DOT_IDS.indexOf(v) < 0) return "say whether this pack is a soap, shampoo, toothpaste, cosmetic or toiletry, and which dot it carries";
     }
     return null;
   }
@@ -444,8 +444,7 @@
       var h = P.heightFor(data, { declId: d.id, kind: net.unit ? net.unit.kind : null,
         netBase: net.base, panelAreaMm2: dims.areaC });
       return { id: d.id, label: d.label, required: d.id === "unitprice" ? upr.required : d.required, kind: d.kind,
-        blankNote: d.id === "unitprice" && !upr.required ? "not required: " + upr.why
-          : (d.kind === "dot" && S.values[d.id] === "na") ? "does not apply to this pack" : "",
+        notApplicable: (d.id === "unitprice" && !upr.required) || (d.kind === "dot" && S.values[d.id] === "na"),
         dot: d.kind === "dot" ? S.values[d.id] : "",
         rule: metaOf(d.id).rule, edition: metaOf(d.id).edition, confirmed: metaConfirmed(d.id),
         valueText: printedText(d, ctx), valueError: valueErrorFor(d, ctx), height: h };
@@ -456,8 +455,8 @@
     if (dims.error) { status.blockers.unshift({ code: "dims", text: dims.error, items: [] }); status.draft = true; }
     if (upr.required && ref.outdated) { status.blockers.unshift({ code: "ref-outdated", text: "The unit sale price is worked out per a reference that is not the " + R.UNIT_PRICE_RULE.rule + " unit", items: [ref.outdated] }); status.draft = true; }
 
-    drawPanel(fields, dims, status.draft);
-    measureBack(fields, data, net);
+    drawPanel(P.panelLines(fields), dims, status.draft);
+    measureBack(P.panelLines(fields), data, net);
     drawStatus(status, data, net, dims);
     drawChips(fields);
     drawPack(data);
@@ -485,7 +484,7 @@
       line.className = "pline" + (f.valueText ? "" : " blank") + (f.valueText && f.dot ? " pdot-" + f.dot : "");
       line.setAttribute("data-decl", f.id);
       line.style.marginBottom = R.PANEL.gapMm + "mm";
-      line.textContent = f.valueText || ("[" + f.label + " \u2014 " + (f.blankNote || "not entered") + "]");
+      line.textContent = f.valueText || ("[" + f.label + " \u2014 not entered]");
       if (f.valueText && f.dot) {
         var sr = document.createElement("span");
         sr.className = "sr";
@@ -651,7 +650,7 @@
     var docs = String(S.docs || "").trim();
     html += '<ul class="pack-notes">' + (docs
       ? docs.split("\n").filter(function (l) { return l.trim(); }).map(function (l) { return "<li>" + esc(l.trim()) + "</li>"; }).join("")
-      : '<li><span class="blank">No documents listed. This tool ships no checklist — what a State requires varies, and a remembered list would read as complete when it is not.</span></li>') + "</ul>";
+      : '<li><span class="blank">No documents listed. This tool ships no checklist — a remembered list would read as complete when it is not.</span></li>') + "</ul>";
     var G = R.REGISTRATION;
     html += '<div class="pack-foot">Prepared with the Open MSME LMPC declaration helper. Under ' + G.rule + ' of the Legal Metrology (Packaged Commodities) Rules, 2011 the application goes to ' + esc(G.applyTo) + ', within ' + G.withinDays + ' days of starting to pack or import, with a fee of ₹ ' + P.formatRupees(G.feePaise) + ' (₹ ' + P.formatRupees(G.alterationFeePaise) + ' for an alteration). From 1 June 2026 (' + esc(G.noExpirySource) + ') the registration does not expire; the holder updates it once a year on the online portal — check the portal for when that update falls due. The particulars above were entered by the applicant and are not verified by this tool.</div>';
     $("pack").innerHTML = html;
